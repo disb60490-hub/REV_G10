@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 10 ICT Final Exam Revision Hub | Delta International School</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- Canvas Confetti for Celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Flashcard 3D Flip Utilities */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Subtle background dot grid */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark .bg-grid-pattern {
+      background-image: radial-gradient(rgba(129, 140, 248, 0.14) 1px, transparent 1px);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 bg-grid-pattern min-h-screen flex flex-col transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Navigation & Gamification HUD -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-blue-600 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
+              Grade 10 ICT Revision Hub
+            </h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              Final Revision
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Delta International School • First Semester Final Exam Revision
+          </p>
+        </div>
+      </div>
+
+      <!-- Gamification Counters & Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- XP Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm shadow-xs" title="Total XP Earned">
+          <span>⚡</span>
+          <span id="xpCounter">0 XP</span>
+        </div>
+
+        <!-- Streak Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-300 font-bold text-xs sm:text-sm shadow-xs" title="Current Correct Streak">
+          <span>🔥</span>
+          <span id="streakCounter">0</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Toggle Sound Effects">
+          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Toggle Dark/Light Mode">
+          <svg id="moonIcon" class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Hero Banner -->
+    <section class="rounded-3xl bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/15 relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-emerald-300/15 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold">
+            <span>🚀 First Semester Final Exam Revision 2026–2027</span>
+            <span>•</span>
+            <span>54 Interactive Questions</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Master Teams, OneNote, Freeplane &amp; Project Management!
+          </h2>
+          <p class="text-indigo-50 text-sm sm:text-base leading-relaxed">
+            Practice Microsoft Teams Broadcasting, OneNote &amp; Copilot, Freeplane Mind Mapping, Project Management Triangle, Gantt Charts, and Workflow Diagrams across <strong>54 unified revision questions</strong>!
+          </p>
+        </div>
+
+        <!-- Overall Mastery Progress Card -->
+        <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 min-w-[240px] shrink-0">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-indigo-100 mb-1">
+            <span>Mastery Progress</span>
+            <span id="masteryPercent">0%</span>
+          </div>
+          <div class="w-full h-3 bg-black/25 rounded-full overflow-hidden mb-3">
+            <div id="masteryBar" class="h-full bg-gradient-to-r from-emerald-300 to-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-white/90">
+            <span>Solved: <strong id="solvedCount">0</strong> / <strong id="totalAvailableCount">54</strong></span>
+            <button onclick="resetAllProgress()" class="underline hover:text-amber-200 transition cursor-pointer">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Control Bar: Study Mode Tabs + Question Type Filter -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- Study Mode Switcher -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <span>1. Choose Study Mode</span>
+          </label>
+          <div class="inline-flex flex-wrap p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 gap-1">
+            <button onclick="setStudyMode('quiz')" id="mode-quiz" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
+              🎮 Interactive Quiz
+            </button>
+            <button onclick="setStudyMode('flashcards')" id="mode-flashcards" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60">
+              🃏 Smart Flashcards
+            </button>
+            <button onclick="setStudyMode('bank')" id="mode-bank" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60">
+              📚 Full Answer Sheet
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Type Filter Pills -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <span>2. Filter by Question Type</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setSectionFilter('ALL')" data-sec="ALL" class="sec-pill px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 cursor-pointer">
+              All Questions (54)
+            </button>
+            <button onclick="setSectionFilter('MCQ')" data-sec="MCQ" class="sec-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+              Multiple Choice (30)
+            </button>
+            <button onclick="setSectionFilter('TF')" data-sec="TF" class="sec-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+              True / False (10)
+            </button>
+            <button onclick="setSectionFilter('MATCH')" data-sec="MATCH" class="sec-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+              Matching (10)
+            </button>
+            <button onclick="setSectionFilter('BONUS')" data-sec="BONUS" class="sec-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+              ⭐ Bonus (4)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: INTERACTIVE QUIZ ARENA                                        -->
+    <!-- ===================================================================== -->
+    <section id="view-quiz" class="space-y-5">
+      <!-- Quiz Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 px-5 py-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div class="flex items-center gap-3">
+          <span id="quizBadgeNumber" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+            Q1
+          </span>
+          <span id="quizBadgeSection" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+            Multiple Choice
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+            Question <span id="quizCurrentNum" class="text-indigo-600 dark:text-indigo-400 text-sm">1</span> of <span id="quizTotalNum">54</span>
+          </span>
+          <button onclick="shuffleCurrentDeck()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Shuffle Questions">
+            🔀 Shuffle
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="quizCardContainer" class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-lg animate-pop">
+        <!-- Meta Tags -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="qLessonTag" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+              Lesson 3: Presentation Broadcasting
+            </span>
+            <span id="qMarksTag" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+              1 Mark
+            </span>
+          </div>
+          <span id="qSolvedIndicator" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+            ✓ Mastered
+          </span>
+        </div>
+
+        <!-- Question Text -->
+        <h3 id="qPromptText" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug mb-5">
+          Loading question...
+        </h3>
+
+        <!-- Dynamic SVG Diagram Container -->
+        <div id="qFigureContainer" class="hidden my-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 flex justify-center">
+        </div>
+
+        <!-- Answer Options Grid -->
+        <div id="qOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+          <!-- Buttons injected dynamically -->
+        </div>
+
+        <!-- Instant Feedback Banner -->
+        <div id="qFeedbackBanner" class="hidden mt-6 p-4 rounded-2xl border flex items-start gap-3 animate-pop">
+          <div id="qFeedbackIcon" class="text-2xl shrink-0">🎉</div>
+          <div class="flex-1">
+            <h4 id="qFeedbackTitle" class="font-extrabold text-sm sm:text-base">Correct!</h4>
+            <p id="qFeedbackDetail" class="text-xs sm:text-sm mt-0.5 opacity-90"></p>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <button onclick="prevQuizQuestion()" id="btnPrevQ" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer disabled:opacity-40">
+            ← Previous
+          </button>
+
+          <!-- Quick Question Jump Dots -->
+          <div class="hidden sm:flex items-center gap-1 overflow-x-auto max-w-md py-1" id="quizDotsContainer"></div>
+
+          <button onclick="nextQuizQuestion()" id="btnNextQ" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-500/20 transition cursor-pointer">
+            Next Question →
+          </button>
+        </div>
+      </div>
+
+      <!-- Completion Summary Card -->
+      <div id="quizSummaryCard" class="hidden bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-3xl p-8 text-center shadow-xl space-y-4 animate-pop">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold">Revision Set Completed!</h3>
+        <p id="quizScoreSummaryText" class="text-emerald-50 max-w-lg mx-auto text-sm sm:text-base font-medium">
+          Awesome job! You reviewed all questions in this set.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="restartCurrentQuiz()" class="px-6 py-3 rounded-2xl bg-white text-emerald-700 font-extrabold text-sm shadow-md hover:bg-emerald-50 transition cursor-pointer">
+            🔄 Practice Again
+          </button>
+          <button onclick="setStudyMode('flashcards')" class="px-6 py-3 rounded-2xl bg-emerald-800/50 hover:bg-emerald-800/70 text-white font-bold text-sm border border-white/25 transition cursor-pointer">
+            🃏 Review Flashcards
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: SMART 3D FLASHCARDS                                           -->
+    <!-- ===================================================================== -->
+    <section id="view-flashcards" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 px-5 py-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+        <span class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+          🃏 Click card or press Space to flip • Use ← / → arrow keys to navigate
+        </span>
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            Card <span id="fcCurrentNum">1</span> / <span id="fcTotalNum">54</span>
+          </span>
+          <button onclick="shuffleCurrentDeck()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            🔀 Shuffle
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div class="perspective-1000 max-w-3xl mx-auto">
+        <div id="flashcardInner" onclick="flipFlashcard()" class="relative w-full min-h-[370px] sm:min-h-[410px] transition-transform duration-500 transform-style-3d cursor-pointer">
+          
+          <!-- FRONT OF CARD -->
+          <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-indigo-100 dark:border-slate-800 shadow-xl flex flex-col justify-between overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+              <span id="fcFrontBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                Q1 • Multiple Choice
+              </span>
+              <span id="fcFrontLesson" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                Lesson 3
+              </span>
+            </div>
+
+            <div class="my-auto py-4 text-center space-y-4">
+              <h3 id="fcQuestionText" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                Question text
+              </h3>
+              <div id="fcFigureContainer" class="hidden max-w-md mx-auto p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
+            </div>
+
+            <div class="text-center text-xs font-bold text-indigo-500 uppercase tracking-wider">
+              Tap anywhere to reveal answer ↻
+            </div>
+          </div>
+
+          <!-- BACK OF CARD -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-blue-700 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/20">
+                ✓ Official Answer Key
+              </span>
+              <span id="fcBackLesson" class="text-xs font-bold text-indigo-200">
+                Lesson 3
+              </span>
+            </div>
+
+            <div class="my-auto py-6 text-center space-y-4">
+              <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold uppercase tracking-wider">
+                Correct Answer
+              </div>
+              <h3 id="fcAnswerText" class="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+                Answer text
+              </h3>
+              <p id="fcExplanationText" class="text-sm text-indigo-100 max-w-lg mx-auto leading-relaxed">
+                Explanation
+              </p>
+            </div>
+
+            <div class="text-center text-xs font-bold text-indigo-200 uppercase tracking-wider">
+              Tap to flip back ↺
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Flashcard Navigation -->
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-4 pt-2">
+        <button onclick="prevFlashcard()" class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-sm shadow-xs transition cursor-pointer">
+          ← Previous Card
+        </button>
+        <button onclick="flipFlashcard()" class="px-6 py-3 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-sm hover:bg-indigo-200 dark:hover:bg-indigo-900 transition cursor-pointer">
+          🔄 Flip Card
+        </button>
+        <button onclick="nextFlashcard()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition cursor-pointer">
+          Next Card →
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 3: FULL ANSWER SHEET & QUESTION BANK                             -->
+    <!-- ===================================================================== -->
+    <section id="view-bank" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg">Full Answer Sheet &amp; Revision Bank</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Search any keyword (e.g., <code class="font-mono text-indigo-500">Teams</code>, <code class="font-mono text-indigo-500">OneNote</code>, <code class="font-mono text-indigo-500">Freeplane</code>, <code class="font-mono text-indigo-500">Gantt</code>, <code class="font-mono text-indigo-500">Scope</code>, <code class="font-mono text-indigo-500">Workflow</code>) or toggle answers.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="bankSearchInput" oninput="renderBankView()" placeholder="Search 54 questions..." class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-60" />
+          <button onclick="toggleAllBankAnswers()" id="toggleAnswersBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold whitespace-nowrap cursor-pointer hover:bg-indigo-700 transition">
+            👁️ Hide Answers
+          </button>
+        </div>
+      </div>
+
+      <div id="bankListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs py-5 mt-10">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <p><strong>Delta International School</strong> • Grade 10 ICT First Semester Final Exam Revision (2026–2027)</p>
+      <p>Best of luck on your Grade 10 ICT Final Exam! 🌟</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & COMPLETE 54-QUESTION DATABASE                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. HTML ESCAPE HELPER
+    // -------------------------------------------------------------------------
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. CUSTOM CRISP INLINE SVG DIAGRAMS FOR ALL 4 EXAM FIGURES
+    // -------------------------------------------------------------------------
+    const VISUAL_FIGURES = {
+      // Figure 1 (for Q6): Freeplane Mind Map Structure
+      fig1_freeplane: `
+        <svg viewBox="0 0 540 225" class="w-full max-w-lg h-auto mx-auto select-none">
+          <rect width="540" height="225" rx="14" fill="#ffffff" />
+          <text x="270" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="14" fill="#1e3a6d">Figure 1: Freeplane Mind Map Structure</text>
+
+          <!-- Connector Lines from Circle Toggle to Child Nodes -->
+          <line x1="176" y1="122" x2="255" y2="74" stroke="#3b5998" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="176" y1="122" x2="255" y2="172" stroke="#3b5998" stroke-width="2.6" stroke-linecap="round" />
+
+          <!-- Central Node (Main Topic) -->
+          <rect x="28" y="88" width="134" height="68" rx="10" fill="#1b3664" stroke="#0f172a" stroke-width="2" />
+          <text x="95" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12.5" fill="#ffffff">Central Node</text>
+          <text x="95" y="136" text-anchor="middle" font-family="Inter, sans-serif" font-weight="500" font-size="11.5" fill="#cbd5e1">(Main Topic)</text>
+
+          <!-- Golden Collapse/Expand Circle (-) Symbol -->
+          <circle cx="170" cy="122" r="9" fill="#eab308" stroke="#713f12" stroke-width="1.8" />
+          <line x1="166" y1="122" x2="174" y2="122" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Child Node A (Sibling 1) -->
+          <rect x="255" y="44" width="185" height="58" rx="9" fill="#e2e8f0" stroke="#1e3a6d" stroke-width="2" />
+          <text x="347" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12.5" fill="#1e3a6d">Child Node A</text>
+          <text x="347" y="87" text-anchor="middle" font-family="Inter, sans-serif" font-weight="500" font-size="11.5" fill="#334155">(Sibling 1)</text>
+
+          <!-- Child Node B (Sibling 2) -->
+          <rect x="255" y="142" width="185" height="58" rx="9" fill="#e2e8f0" stroke="#1e3a6d" stroke-width="2" />
+          <text x="347" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12.5" fill="#1e3a6d">Child Node B</text>
+          <text x="347" y="185" text-anchor="middle" font-family="Inter, sans-serif" font-weight="500" font-size="11.5" fill="#334155">(Sibling 2)</text>
+        </svg>
+      `,
+
+      // Figure 2 (for Q8): Project Management Triangle
+      fig2_pm_triangle: `
+        <svg viewBox="0 0 540 245" class="w-full max-w-lg h-auto mx-auto select-none">
+          <rect width="540" height="245" rx="14" fill="#ffffff" />
+          <text x="270" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="14" fill="#1e3a6d">Figure 2: Project Management Triangle</text>
+
+          <!-- Triangle Polygon -->
+          <polygon points="270,68 125,204 415,204" fill="#e8eef5" stroke="#1b3664" stroke-width="3.2" stroke-linejoin="round" />
+
+          <!-- Center Label: QUALITY -->
+          <text x="270" y="158" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="#1e3a6d" letter-spacing="0.5">QUALITY</text>
+
+          <!-- Top Vertex Box: SCOPE -->
+          <rect x="208" y="38" width="124" height="38" rx="7" fill="#1b3664" stroke="#0f172a" stroke-width="1.8" />
+          <text x="270" y="62" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#ffffff">SCOPE</text>
+
+          <!-- Bottom-Left Vertex Box: TIME -->
+          <rect x="44" y="190" width="124" height="38" rx="7" fill="#26547c" stroke="#0f172a" stroke-width="1.8" />
+          <text x="106" y="214" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#ffffff">TIME</text>
+
+          <!-- Bottom-Right Vertex Box: COST -->
+          <rect x="372" y="190" width="124" height="38" rx="7" fill="#26547c" stroke="#0f172a" stroke-width="1.8" />
+          <text x="434" y="214" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#ffffff">COST</text>
+        </svg>
+      `,
+
+      // Figure 3 (for Q12): Sample Gantt Chart
+      fig3_gantt_chart: `
+        <svg viewBox="0 0 560 245" class="w-full max-w-xl h-auto mx-auto select-none">
+          <rect width="560" height="245" rx="14" fill="#ffffff" />
+          <text x="335" y="22" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13.5" fill="#1e3a6d">Figure 3: Sample Gantt Chart</text>
+
+          <!-- Chart Plot Area Border -->
+          <rect x="148" y="32" width="388" height="178" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" />
+
+          <!-- Y-Axis Task Labels -->
+          <text x="140" y="55" text-anchor="end" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#1e293b">1. Initiation</text>
+          <text x="140" y="90" text-anchor="end" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#1e293b">2. Design Phase</text>
+          <text x="140" y="125" text-anchor="end" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#3b5998">2.1 Wireframe</text>
+          <text x="140" y="160" text-anchor="end" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#1e293b">3. Development</text>
+          <text x="140" y="195" text-anchor="end" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#1e293b">4. Launch Milestone</text>
+
+          <!-- Y-Axis Ticks -->
+          <line x1="143" y1="51" x2="148" y2="51" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="143" y1="86" x2="148" y2="86" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="143" y1="121" x2="148" y2="121" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="143" y1="156" x2="148" y2="156" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="143" y1="191" x2="148" y2="191" stroke="#1e293b" stroke-width="1.5" />
+
+          <!-- Timeline Scale: 0 at x=148, each unit = 40px (8 at x=468, 9 at x=508) -->
+          <!-- 1. Initiation (0 to 2 -> x=148, w=80) -->
+          <rect x="148" y="41" width="80" height="20" fill="#1b3664" stroke="#0f172a" stroke-width="1.2" />
+
+          <!-- 2. Design Phase (2 to 5 -> x=228, w=120) -->
+          <rect x="228" y="76" width="120" height="20" fill="#26547c" stroke="#0f172a" stroke-width="1.2" />
+
+          <!-- 2.1 Wireframe (2 to 4 -> x=228, w=80, indented subtask) -->
+          <rect x="228" y="111" width="80" height="20" fill="#6b8ec2" stroke="#1e3a6d" stroke-width="1.2" />
+
+          <!-- 3. Development (5 to 9 -> x=348, w=160) -->
+          <rect x="348" y="146" width="160" height="20" fill="#35759e" stroke="#0f172a" stroke-width="1.2" />
+
+          <!-- 4. Launch Milestone (at 9 -> x=508, orange diamond) -->
+          <polygon points="508,181 518,191 508,201 498,191" fill="#d97706" stroke="#78350f" stroke-width="1.4" />
+
+          <!-- X-Axis Ticks & Numbers (0, 2, 4, 6, 8) -->
+          <g font-family="Inter, sans-serif" font-weight="700" font-size="11.5" fill="#1e293b" text-anchor="middle">
+            <line x1="148" y1="210" x2="148" y2="215" stroke="#1e293b" stroke-width="1.5" />
+            <text x="148" y="229">0</text>
+
+            <line x1="228" y1="210" x2="228" y2="215" stroke="#1e293b" stroke-width="1.5" />
+            <text x="228" y="229">2</text>
+
+            <line x1="308" y1="210" x2="308" y2="215" stroke="#1e293b" stroke-width="1.5" />
+            <text x="308" y="229">4</text>
+
+            <line x1="388" y1="210" x2="388" y2="215" stroke="#1e293b" stroke-width="1.5" />
+            <text x="388" y="229">6</text>
+
+            <line x1="468" y1="210" x2="468" y2="215" stroke="#1e293b" stroke-width="1.5" />
+            <text x="468" y="229">8</text>
+          </g>
+        </svg>
+      `,
+
+      // Figure 4 (for Q35 / Paper 1 Q20): Standard Workflow Diagram Shapes
+      fig4_workflow: `
+        <svg viewBox="0 0 560 185" class="w-full max-w-xl h-auto mx-auto select-none">
+          <rect width="560" height="185" rx="14" fill="#ffffff" />
+          <text x="280" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13.5" fill="#1e3a6d">Figure 4: Standard Workflow Diagram Shapes</text>
+
+          <!-- Start (Green Rounded Rectangle) -->
+          <rect x="24" y="72" width="102" height="58" rx="18" fill="#dcfce7" stroke="#15803d" stroke-width="2.4" />
+          <text x="75" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12.5" fill="#14532d">Start</text>
+
+          <!-- Process (Blue Rectangle) -->
+          <rect x="154" y="76" width="114" height="50" rx="2" fill="#e0e7ff" stroke="#1e3a8a" stroke-width="2.4" />
+          <text x="211" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12.5" fill="#1e3a8a">Process</text>
+
+          <!-- Decision? (Yellow Diamond) -->
+          <polygon points="354,54 410,101 354,148 298,101" fill="#fef3c7" stroke="#b45309" stroke-width="2.4" />
+          <text x="354" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#78350f">Decision?</text>
+
+          <!-- End (Red Rounded Rectangle) -->
+          <rect x="436" y="72" width="102" height="58" rx="18" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.4" />
+          <text x="487" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12.5" fill="#7f1d1d">End</text>
+        </svg>
+      `
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. COMPLETE UNIFIED GRADE 10 QUESTION BANK (ALL 54 QUESTIONS: Q1 - Q54)
+    // -------------------------------------------------------------------------
+    const ALL_QUESTIONS = [
+      // ==================== MULTIPLE CHOICE (Q1 - Q30) ====================
+      {
+        id: "Q-1", globalNum: "Q1", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "How can feedback be collected after a presentation in Teams?",
+        options: [
+          "A. Email participants",
+          "B. Share on OneDrive",
+          "C. Live Q&A session",
+          "D. Enable feedback in settings"
+        ],
+        correctIndex: 3,
+        explanation: "Enabling the feedback option in Microsoft Teams presentation/meeting settings automatically prompts participants to share feedback once the broadcast ends."
+      },
+      {
+        id: "Q-2", globalNum: "Q2", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "Why is it important to use visual aids during a presentation?",
+        options: [
+          "A. To save time",
+          "B. To keep audience focused",
+          "C. To shorten slides",
+          "D. To skip speaking"
+        ],
+        correctIndex: 1,
+        explanation: "Visual aids (charts, diagrams, images) capture attention, reinforce key ideas, and keep the audience engaged and focused."
+      },
+      {
+        id: "Q-3", globalNum: "Q3", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "What interactive elements in Teams keep the audience engaged?",
+        options: [
+          "A. Chat and raised hands",
+          "B. Polls and quizzes",
+          "C. Animated GIFs",
+          "D. Email notifications"
+        ],
+        correctIndex: 1,
+        explanation: "Polls and live quizzes allow presenters in Microsoft Teams to actively test understanding and involve viewers in real time."
+      },
+      {
+        id: "Q-4", globalNum: "Q4", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "Which feature in OneNote helps organize notes efficiently?",
+        options: [
+          "A. Editing permissions",
+          "B. Auto-save",
+          "C. Creating subpages",
+          "D. Exporting PDFs"
+        ],
+        correctIndex: 2,
+        explanation: "Creating subpages in OneNote establishes a clear hierarchy beneath main pages, making large notebooks structured and easy to navigate."
+      },
+      {
+        id: "Q-5", globalNum: "Q5", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "How does OneNote Copilot help with note-taking?",
+        options: [
+          "A. Creates backups",
+          "B. Uses templates",
+          "C. Generates summaries & lists",
+          "D. Locks old notes"
+        ],
+        correctIndex: 2,
+        explanation: "OneNote Copilot uses AI to analyze your notes and automatically generate concise summaries, action items, and to-do lists."
+      },
+      {
+        id: "Q-6", globalNum: "Q6", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 5: Mind Mapping with Freeplane",
+        question: "In the diagram below, what is the \"central node\" in a mind map?",
+        figure: "fig1_freeplane",
+        options: [
+          "A. Optional end node",
+          "B. Main topic starting point",
+          "C. Decoration only",
+          "D. Last node added"
+        ],
+        correctIndex: 1,
+        explanation: "As shown in Figure 1, the Central Node represents the main topic starting point from which all child and sibling branches radiate."
+      },
+      {
+        id: "Q-7", globalNum: "Q7", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 5: Mind Mapping with Freeplane",
+        question: "In Freeplane, how can you hide a child node?",
+        options: [
+          "A. Double-click it",
+          "B. Click the circle symbol",
+          "C. Hold Ctrl + click",
+          "D. Press Delete"
+        ],
+        correctIndex: 1,
+        explanation: "Clicking the small circle symbol (folding toggle) on a parent node collapses and hides its attached child nodes."
+      },
+      {
+        id: "Q-8", globalNum: "Q8", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 1: Introduction to Project Management",
+        question: "Look at the triangle diagram. What are its three main parts?",
+        figure: "fig2_pm_triangle",
+        options: [
+          "A. Scope, quality, benefits",
+          "B. Time, cost, risks",
+          "C. Quality, risks, benefits",
+          "D. Scope, time, cost"
+        ],
+        correctIndex: 3,
+        explanation: "Figure 2 illustrates the Project Management Triangle (Triple Constraint), whose three core corners are Scope, Time, and Cost—together determining Quality."
+      },
+      {
+        id: "Q-9", globalNum: "Q9", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 1: Introduction to Project Management",
+        question: "What is a project?",
+        options: [
+          "A. Ongoing operation",
+          "B. Temporary effort for a goal",
+          "C. Daily routine task",
+          "D. Permanent team"
+        ],
+        correctIndex: 1,
+        explanation: "A project is a temporary endeavor with a defined start and end date undertaken to create a unique product, service, or goal."
+      },
+      {
+        id: "Q-10", globalNum: "Q10", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 1: Introduction to Project Management",
+        question: "What determines the financial cost of a project?",
+        options: [
+          "A. Software tools",
+          "B. Manager's mood",
+          "C. People, equipment & materials",
+          "D. Project start day"
+        ],
+        correctIndex: 2,
+        explanation: "Project financial cost is calculated from all required resources: people (labor), equipment, and materials."
+      },
+      {
+        id: "Q-11", globalNum: "Q11", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 2: Project Execution",
+        question: "What strategy identifies and reduces negative project events?",
+        options: [
+          "A. Task Dependency",
+          "B. Project Milestones",
+          "C. Risk Management Plan",
+          "D. Remote Work"
+        ],
+        correctIndex: 2,
+        explanation: "A Risk Management Plan proactively identifies potential threats/delays and defines mitigation strategies to reduce their impact."
+      },
+      {
+        id: "Q-12", globalNum: "Q12", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Sprint 3.3: Create a Gantt Chart",
+        question: "In GanttProject (see chart below), how do you create a subtask?",
+        figure: "fig3_gantt_chart",
+        options: [
+          "A. Right-click > Copy",
+          "B. Click New Task",
+          "C. Drag and drop onto a task",
+          "D. Set high priority"
+        ],
+        correctIndex: 2,
+        explanation: "In GanttProject, dragging and dropping a task onto a parent task indents it as a subtask (such as 2.1 Wireframe under 2. Design Phase in Figure 3)."
+      },
+      {
+        id: "Q-13", globalNum: "Q13", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Sprint 3.3: Create a Gantt Chart",
+        question: "What is the FIRST phase of the project management life cycle?",
+        options: [
+          "A. Closing",
+          "B. Execution",
+          "C. Monitoring",
+          "D. Initiation"
+        ],
+        correctIndex: 3,
+        explanation: "The project management life cycle starts with Initiation, followed by Planning, Execution, Monitoring & Controlling, and Closing."
+      },
+      {
+        id: "Q-14", globalNum: "Q14", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Effective Project Planning",
+        question: "What does a \"Finish to Start\" relationship mean in GanttProject?",
+        options: [
+          "A. Start at the same time",
+          "B. Finish at the same time",
+          "C. One starts after another ends",
+          "D. Tasks are independent"
+        ],
+        correctIndex: 2,
+        explanation: "In a Finish-to-Start (FS) dependency, the dependent task cannot begin until its predecessor task has completely finished."
+      },
+      {
+        id: "Q-15", globalNum: "Q15", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Effective Project Planning",
+        question: "What do you add to tasks to see project progress status?",
+        options: [
+          "A. Resource names",
+          "B. Start dates",
+          "C. Percentages of completion",
+          "D. Meeting notes"
+        ],
+        correctIndex: 2,
+        explanation: "Assigning percentages of completion (e.g., 50% or 100%) updates the progress bar inside each Gantt task bar."
+      },
+      {
+        id: "Q-16", globalNum: "Q16", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "Which feature makes a PowerPoint broadcast in Microsoft Teams more inclusive for all viewers?",
+        options: [
+          "A. Animated GIFs",
+          "B. Screen readers and accessibility features",
+          "C. Disabling chat completely",
+          "D. Hiding all slides"
+        ],
+        correctIndex: 1,
+        explanation: "Built-in screen readers, live captions, and high-contrast accessibility features make Teams broadcasts inclusive for viewers with diverse needs."
+      },
+      {
+        id: "Q-17", globalNum: "Q17", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "What happens when you broadcast a PowerPoint presentation through Microsoft Teams?",
+        options: [
+          "A. Viewers cannot interact with the presenter",
+          "B. Presenters can receive real-time feedback",
+          "C. Files cannot be shared online",
+          "D. Only one slide can be shown"
+        ],
+        correctIndex: 1,
+        explanation: "Broadcasting in Teams enables live reactions, chat, polls, and Q&A so presenters receive immediate real-time feedback."
+      },
+      {
+        id: "Q-18", globalNum: "Q18", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "When sharing a file in Microsoft Teams, which statement is TRUE?",
+        options: [
+          "A. The file can only be shared if its app window is open",
+          "B. Files can be shared even if their window is closed",
+          "C. Files can only be emailed after the meeting",
+          "D. Sharing files disables audio"
+        ],
+        correctIndex: 1,
+        explanation: "In Teams, you can browse OneDrive or your computer and share files directly inside a meeting or chat even if their application window is closed."
+      },
+      {
+        id: "Q-19", globalNum: "Q19", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "Which statement is TRUE about organizing notes in Microsoft OneNote?",
+        options: [
+          "A. Sections and pages cannot be renamed",
+          "B. Sections and pages can be renamed and moved freely",
+          "C. Pages are locked permanently once saved",
+          "D. Notes cannot be accessed in a web browser"
+        ],
+        correctIndex: 1,
+        explanation: "OneNote offers flexible organization: sections and pages can be renamed, reordered, or dragged between notebooks at any time."
+      },
+      {
+        id: "Q-20", globalNum: "Q20", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "How can you share a OneNote notebook so others can collaborate and edit your notes?",
+        options: [
+          "A. Through OneDrive with edit permissions",
+          "B. By printing it on paper",
+          "C. By disabling auto-save",
+          "D. By locking the notebook sections"
+        ],
+        correctIndex: 0,
+        explanation: "OneNote notebooks are stored in the cloud via OneDrive, allowing you to share a link with 'Can edit' permissions for real-time collaboration."
+      },
+      {
+        id: "Q-21", globalNum: "Q21", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 5: Mind Mapping with Freeplane",
+        question: "What is the main purpose of creating a mind map?",
+        options: [
+          "A. To analyze long paragraphs of text",
+          "B. To visually outline and break down information",
+          "C. To replace all digital note-taking tools",
+          "D. To calculate project budgets"
+        ],
+        correctIndex: 1,
+        explanation: "Mind maps visually structure ideas around a central concept, helping brainstorm, organize, and break down complex topics."
+      },
+      {
+        id: "Q-22", globalNum: "Q22", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 5: Mind Mapping with Freeplane",
+        question: "In Freeplane, how do you connect a new child node to a selected node with a line?",
+        options: [
+          "A. Select the node and click \"Insert\"",
+          "B. Select the node and click \"Delete\"",
+          "C. Double-click the background",
+          "D. Close the Freeplane window"
+        ],
+        correctIndex: 0,
+        explanation: "Selecting a parent node in Freeplane and pressing the 'Insert' key (or clicking Insert > New Child Node) attaches a connected child branch."
+      },
+      {
+        id: "Q-23", globalNum: "Q23", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 1: Intro to Project Management",
+        question: "What is the primary purpose of project planning?",
+        options: [
+          "A. To finish the project without any budget",
+          "B. To define project scope, objectives, and tasks",
+          "C. To assign tasks randomly to team members",
+          "D. To eliminate all possible risks"
+        ],
+        correctIndex: 1,
+        explanation: "Project planning establishes a roadmap by clearly defining the project's scope, objectives, tasks, timeline, and required resources."
+      },
+      {
+        id: "Q-24", globalNum: "Q24", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 1: Intro to Project Management",
+        question: "What is the main benefit of effective project planning?",
+        options: [
+          "A. Working completely independently",
+          "B. Clear understanding of goals and requirements",
+          "C. Avoiding task responsibility",
+          "D. Changing the scope continuously"
+        ],
+        correctIndex: 1,
+        explanation: "Effective planning gives the entire team a clear, shared understanding of goals, deliverables, deadlines, and responsibilities."
+      },
+      {
+        id: "Q-25", globalNum: "Q25", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 1: Intro to Project Management",
+        question: "What key quality must a successful project manager possess?",
+        options: [
+          "A. Basic office skills only",
+          "B. Deep understanding of project management principles",
+          "C. Financial accounting skills only",
+          "D. Marketing skills only"
+        ],
+        correctIndex: 1,
+        explanation: "A successful project manager needs a deep understanding of project management principles (planning, scheduling, risk, and team leadership)."
+      },
+      {
+        id: "Q-26", globalNum: "Q26", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Which term describes the interconnections between tasks that dictate the order they must be completed?",
+        options: [
+          "A. Task milestones",
+          "B. Task dependencies",
+          "C. Completion percentages",
+          "D. Project roles"
+        ],
+        correctIndex: 1,
+        explanation: "Task dependencies link tasks together to define the sequence in which work must happen (e.g., Finish-to-Start)."
+      },
+      {
+        id: "Q-27", globalNum: "Q27", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Sprint 3.3: Create a Gantt Chart",
+        question: "Which statement about the GanttProject tool and project life cycle is TRUE?",
+        options: [
+          "A. The life cycle has six phases",
+          "B. Monitoring is the very last phase",
+          "C. Dragging a task onto another creates a subtask",
+          "D. Gantt charts estimate team conflicts"
+        ],
+        correctIndex: 2,
+        explanation: "Dragging and dropping a task onto another task in GanttProject nests it underneath as a subtask."
+      },
+      {
+        id: "Q-28", globalNum: "Q28", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Sprint 3.3: Create a Gantt Chart",
+        question: "What is the main purpose of using a Gantt chart?",
+        options: [
+          "A. Estimating project costs",
+          "B. Illustrating a project's schedule",
+          "C. Managing team conflicts",
+          "D. Setting remote work policies"
+        ],
+        correctIndex: 1,
+        explanation: "A Gantt chart is a visual horizontal bar chart that illustrates a project's schedule, task durations, dependencies, and milestones over time."
+      },
+      {
+        id: "Q-29", globalNum: "Q29", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Effective Project Planning",
+        question: "What is the purpose of assigning resources (personnel & equipment) to tasks in GanttProject?",
+        options: [
+          "A. To export the project plan",
+          "B. To allocate people and equipment to specific tasks",
+          "C. To track meeting minutes",
+          "D. To delete completed tasks"
+        ],
+        correctIndex: 1,
+        explanation: "Resource assignment allocates specific team members (personnel) and equipment to each task so workload and ownership are clear."
+      },
+      {
+        id: "Q-30", globalNum: "Q30", section: "MCQ", sectionTitle: "Multiple Choice",
+        marks: "1 Mark", lesson: "Lesson 4: Effective Project Planning",
+        question: "In project management, setting a milestone in GanttProject helps by:",
+        options: [
+          "A. Assigning salaries to staff",
+          "B. Providing reference points along the timeline",
+          "C. Managing team conflicts",
+          "D. Calculating tax rates"
+        ],
+        correctIndex: 1,
+        explanation: "Milestones mark major checkpoints or phase completions, serving as clear reference points along the project timeline."
+      },
+
+      // ==================== TRUE / FALSE (Q31 - Q40) ====================
+      {
+        id: "Q-31", globalNum: "Q31", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "You can join a Microsoft Teams meeting without installing the app.",
+        options: ["A. True", "B. False"],
+        correctIndex: 0,
+        explanation: "True — Participants can join Microsoft Teams meetings directly from a modern web browser without installing the desktop or mobile app."
+      },
+      {
+        id: "Q-32", globalNum: "Q32", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "In OneNote, every note must be saved manually.",
+        options: ["A. True", "B. False"],
+        correctIndex: 1,
+        explanation: "False — Microsoft OneNote automatically saves and syncs your notes continuously as you type or draw."
+      },
+      {
+        id: "Q-33", globalNum: "Q33", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 5: Mind Mapping with Freeplane",
+        question: "Two sibling nodes are at the same level as their parent node.",
+        options: ["A. True", "B. False"],
+        correctIndex: 1,
+        explanation: "False — Sibling nodes share the same hierarchy level with each other, one level below their parent node."
+      },
+      {
+        id: "Q-34", globalNum: "Q34", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Resource mapping ignores human resources and equipment.",
+        options: ["A. True", "B. False"],
+        correctIndex: 1,
+        explanation: "False — Resource mapping specifically identifies and organizes all required human resources, equipment, tools, and materials."
+      },
+      {
+        id: "Q-35", globalNum: "Q35", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 5: Create a Diagram",
+        question: "In a workflow diagram (below), decisions are rounded rectangles.",
+        figure: "fig4_workflow",
+        options: ["A. True", "B. False"],
+        correctIndex: 1,
+        explanation: "False — As shown in Figure 4, decisions are represented by a Diamond shape; rounded rectangles represent Start and End terminals."
+      },
+      {
+        id: "Q-36", globalNum: "Q36", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "In Microsoft Teams, audience members cannot interact through chat messages or reactions during a presentation.",
+        options: ["A. True", "B. False"],
+        correctIndex: 1,
+        explanation: "False — Audience members can actively interact during a Teams presentation using live chat, emoji reactions, raised hands, and polls."
+      },
+      {
+        id: "Q-37", globalNum: "Q37", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "OneNote Copilot can only summarize typed notes and cannot analyze handwritten (inked) notes.",
+        options: ["A. True", "B. False"],
+        correctIndex: 1,
+        explanation: "False — OneNote Copilot can recognize and summarize both typed text and handwritten (digital ink) notes."
+      },
+      {
+        id: "Q-38", globalNum: "Q38", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 5: Mind Mapping with Freeplane",
+        question: "In Freeplane, you can only create one single layer of nodes beneath the central node.",
+        options: ["A. True", "B. False"],
+        correctIndex: 1,
+        explanation: "False — Freeplane supports unlimited multi-level hierarchies (central node -> child nodes -> grandchild nodes, etc.)."
+      },
+      {
+        id: "Q-39", globalNum: "Q39", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Effective resource management involves identifying project needs and allocating resources efficiently to tasks.",
+        options: ["A. True", "B. False"],
+        correctIndex: 0,
+        explanation: "True — Effective resource management ensures the right people, tools, and materials are identified and assigned efficiently without waste."
+      },
+      {
+        id: "Q-40", globalNum: "Q40", section: "TF", sectionTitle: "True / False",
+        marks: "0.5 Mark", lesson: "Lesson 5: Create a Diagram",
+        question: "The primary purpose of a workflow diagram is to improve efficiency and identify bottlenecks in a process.",
+        options: ["A. True", "B. False"],
+        correctIndex: 0,
+        explanation: "True — Workflow diagrams visually map each step of a process so teams can spot delays/bottlenecks and streamline efficiency."
+      },
+
+      // ==================== MATCHING (Q41 - Q50) ====================
+      {
+        id: "Q-41", globalNum: "Q41", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Match Column A: \"Project Milestones\"",
+        options: [
+          "A. Order links between tasks",
+          "B. Major achievement or phase end",
+          "C. Summarizing notes with AI",
+          "D. Working outside the office"
+        ],
+        correctIndex: 1,
+        explanation: "Project Milestones mark a major achievement, deliverable, or the completion of a key project phase."
+      },
+      {
+        id: "Q-42", globalNum: "Q42", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Match Column A: \"Task Dependency\"",
+        options: [
+          "A. Order links between tasks",
+          "B. Major achievement or phase end",
+          "C. Summarizing notes with AI",
+          "D. Working outside the office"
+        ],
+        correctIndex: 0,
+        explanation: "Task Dependency defines the logical order links between tasks (which task must finish or start before another)."
+      },
+      {
+        id: "Q-43", globalNum: "Q43", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Match Column A: \"Remote Work\"",
+        options: [
+          "A. Order links between tasks",
+          "B. Major achievement or phase end",
+          "C. Summarizing notes with AI",
+          "D. Working outside the office"
+        ],
+        correctIndex: 3,
+        explanation: "Remote Work refers to team members collaborating and completing project tasks outside a traditional office using digital tools."
+      },
+      {
+        id: "Q-44", globalNum: "Q44", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "Match Column A: \"OneNote Sections\"",
+        options: [
+          "A. A daily routine task",
+          "B. Folders that hold pages",
+          "C. Shows a project's schedule"
+        ],
+        correctIndex: 1,
+        explanation: "In OneNote, Sections act like color-coded tabs or folders inside a notebook that hold related pages."
+      },
+      {
+        id: "Q-45", globalNum: "Q45", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Sprint 3.3: Create a Gantt Chart",
+        question: "Match Column A: \"Gantt Chart\"",
+        options: [
+          "A. A daily routine task",
+          "B. Folders that hold pages",
+          "C. Shows a project's schedule"
+        ],
+        correctIndex: 2,
+        explanation: "A Gantt Chart visually displays a project's schedule, tasks, start/end dates, and duration bars."
+      },
+      {
+        id: "Q-46", globalNum: "Q46", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Match Column A: \"Roles\"",
+        options: [
+          "A. Continuously tracking and adjusting resource usage",
+          "B. Assigned so each member owns a specific part",
+          "C. People, tools, and materials assigned to tasks",
+          "D. Used to collapse nodes in Freeplane"
+        ],
+        correctIndex: 1,
+        explanation: "Project Roles are assigned to team members so every individual owns a clear, specific part of the work."
+      },
+      {
+        id: "Q-47", globalNum: "Q47", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Match Column A: \"Resources\"",
+        options: [
+          "A. Continuously tracking and adjusting resource usage",
+          "B. Assigned so each member owns a specific part",
+          "C. People, tools, and materials assigned to tasks",
+          "D. Used to collapse nodes in Freeplane"
+        ],
+        correctIndex: 2,
+        explanation: "Resources encompass all people, equipment, tools, and materials assigned to carry out project tasks."
+      },
+      {
+        id: "Q-48", globalNum: "Q48", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 2: Project Execution",
+        question: "Match Column A: \"Resource Monitoring\"",
+        options: [
+          "A. Continuously tracking and adjusting resource usage",
+          "B. Assigned so each member owns a specific part",
+          "C. People, tools, and materials assigned to tasks",
+          "D. Used to collapse nodes in Freeplane"
+        ],
+        correctIndex: 0,
+        explanation: "Resource Monitoring involves continuously tracking and adjusting resource usage throughout execution to prevent shortages or overload."
+      },
+      {
+        id: "Q-49", globalNum: "Q49", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "Match Column A: \"OneNote Pages\"",
+        options: [
+          "A. Individual files inside OneNote sections",
+          "B. A permanent daily routine operation",
+          "C. The starting phase of the project life cycle"
+        ],
+        correctIndex: 0,
+        explanation: "OneNote Pages are the individual note sheets/files organized inside OneNote sections."
+      },
+      {
+        id: "Q-50", globalNum: "Q50", section: "MATCH", sectionTitle: "Matching",
+        marks: "0.5 Mark", lesson: "Sprint 3.3: Create a Gantt Chart",
+        question: "Match Column A: \"Initiation Phase\"",
+        options: [
+          "A. Individual files inside OneNote sections",
+          "B. A permanent daily routine operation",
+          "C. The starting phase of the project life cycle"
+        ],
+        correctIndex: 2,
+        explanation: "The Initiation Phase is the very first starting phase of the project life cycle where goals and feasibility are defined."
+      },
+
+      // ==================== BONUS QUESTIONS (Q51 - Q54) ====================
+      {
+        id: "Q-51", globalNum: "Q51", section: "BONUS", sectionTitle: "Bonus Questions",
+        marks: "+0.5 Bonus Mark", lesson: "Lesson 3: Presentation Broadcasting",
+        question: "BONUS: How can co-presenters manage a large audience effectively?",
+        options: [
+          "A. Take turns randomly",
+          "B. Set clear roles beforehand",
+          "C. Use only one presenter",
+          "D. Mute all chat features"
+        ],
+        correctIndex: 1,
+        explanation: "Setting clear roles beforehand (e.g., one speaker presenting slides while another moderates chat and Q&A) keeps large broadcasts smooth."
+      },
+      {
+        id: "Q-52", globalNum: "Q52", section: "BONUS", sectionTitle: "Bonus Questions",
+        marks: "+0.5 Bonus Mark", lesson: "Lesson 1: Introduction to Project Management",
+        question: "BONUS: How is project \"Time\" calculated?",
+        options: [
+          "A. Guessing total time",
+          "B. Listing tasks & durations",
+          "C. Last step only",
+          "D. Budget ÷ team size"
+        ],
+        correctIndex: 1,
+        explanation: "Total project Time is calculated by listing all individual tasks, estimating their durations, and mapping their sequence."
+      },
+      {
+        id: "Q-53", globalNum: "Q53", section: "BONUS", sectionTitle: "Bonus Questions",
+        marks: "+0.5 Bonus Mark", lesson: "Lesson 4: Notes Management with OneNote",
+        question: "BONUS: How can you access your OneNote notebooks online from a web browser?",
+        options: [
+          "A. Through OneDrive",
+          "B. Through GanttProject",
+          "C. Through Freeplane only",
+          "D. They cannot be opened online"
+        ],
+        correctIndex: 0,
+        explanation: "Signing into OneDrive via any web browser lets you open and edit your OneNote notebooks online using OneNote for the Web."
+      },
+      {
+        id: "Q-54", globalNum: "Q54", section: "BONUS", sectionTitle: "Bonus Questions",
+        marks: "+0.5 Bonus Mark", lesson: "Lesson 5: Create a Diagram",
+        question: "BONUS: Which statement is TRUE about a workflow diagram?",
+        options: [
+          "A. It hides employee roles",
+          "B. It helps understand the work process and roles",
+          "C. It replaces the project budget",
+          "D. It removes all task dependencies"
+        ],
+        correctIndex: 1,
+        explanation: "A workflow diagram visually clarifies each step, decision point, and team member's role in completing a work process."
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 4. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    let state = {
+      sectionFilter: 'ALL',      // 'ALL' | 'MCQ' | 'TF' | 'MATCH' | 'BONUS'
+      studyMode: 'quiz',         // 'quiz' | 'flashcards' | 'bank'
+      currentDeck: [],
+      quizIndex: 0,
+      selectedOption: null,
+      sessionCorrect: 0,
+      sessionAttempted: 0,
+      fcIndex: 0,
+      fcFlipped: false,
+      xp: 0,
+      streak: 0,
+      masteredIds: new Set(),
+      soundEnabled: true,
+      showBankAnswers: true
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('g10_ict_revision_unified_v1'));
+      if (saved) {
+        state.xp = saved.xp || 0;
+        state.streak = saved.streak || 0;
+        state.masteredIds = new Set(saved.masteredIds || []);
+      }
+    } catch (e) {
+      console.warn('localStorage unavailable:', e);
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('g10_ict_revision_unified_v1', JSON.stringify({
+          xp: state.xp,
+          streak: state.streak,
+          masteredIds: Array.from(state.masteredIds)
+        }));
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. WEB AUDIO API SOUND EFFECTS
+    // -------------------------------------------------------------------------
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'flip') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. FILTERING & DECK MANAGEMENT
+    // -------------------------------------------------------------------------
+    function rebuildDeck(resetIndices = true) {
+      state.currentDeck = ALL_QUESTIONS.filter(q => {
+        return state.sectionFilter === 'ALL' || q.section === state.sectionFilter;
+      });
+
+      if (resetIndices) {
+        state.quizIndex = 0;
+        state.selectedOption = null;
+        state.sessionCorrect = 0;
+        state.sessionAttempted = 0;
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+      }
+
+      updateStatsHUD();
+      renderActiveView();
+    }
+
+    function setSectionFilter(sec) {
+      state.sectionFilter = sec;
+      document.querySelectorAll('.sec-pill').forEach(pill => {
+        if (pill.dataset.sec === sec) {
+          pill.className = "sec-pill px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 cursor-pointer";
+        } else {
+          pill.className = "sec-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer";
+        }
+      });
+      rebuildDeck(true);
+    }
+
+    function setStudyMode(mode) {
+      state.studyMode = mode;
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.className = "mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60";
+      });
+      const activeBtn = document.getElementById(`mode-${mode}`);
+      if (activeBtn) {
+        activeBtn.className = "mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm";
+      }
+
+      document.getElementById('view-quiz').classList.toggle('hidden', mode !== 'quiz');
+      document.getElementById('view-flashcards').classList.toggle('hidden', mode !== 'flashcards');
+      document.getElementById('view-bank').classList.toggle('hidden', mode !== 'bank');
+
+      renderActiveView();
+    }
+
+    function renderActiveView() {
+      if (state.studyMode === 'quiz') renderQuizView();
+      else if (state.studyMode === 'flashcards') renderFlashcardView();
+      else if (state.studyMode === 'bank') renderBankView();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. QUIZ VIEW RENDERING & INTERACTION
+    // -------------------------------------------------------------------------
+    function renderQuizView() {
+      const deck = state.currentDeck;
+      const cardContainer = document.getElementById('quizCardContainer');
+      const summaryCard = document.getElementById('quizSummaryCard');
+
+      if (!deck.length) return;
+
+      if (state.quizIndex >= deck.length) {
+        cardContainer.classList.add('hidden');
+        summaryCard.classList.remove('hidden');
+        document.getElementById('quizScoreSummaryText').textContent =
+          `You completed all ${deck.length} questions in this set (${state.sessionCorrect} of ${state.sessionAttempted} answered correctly this round)!`;
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+        }
+        return;
+      }
+
+      cardContainer.classList.remove('hidden');
+      summaryCard.classList.add('hidden');
+
+      const q = deck[state.quizIndex];
+
+      // Header badges
+      document.getElementById('quizBadgeNumber').textContent = q.globalNum;
+      document.getElementById('quizBadgeSection').textContent = q.sectionTitle;
+      document.getElementById('quizCurrentNum').textContent = state.quizIndex + 1;
+      document.getElementById('quizTotalNum').textContent = deck.length;
+
+      // Meta pills
+      document.getElementById('qLessonTag').textContent = q.lesson;
+      document.getElementById('qMarksTag').textContent = q.marks;
+      document.getElementById('qSolvedIndicator').classList.toggle('hidden', !state.masteredIds.has(q.id));
+
+      // Question text
+      document.getElementById('qPromptText').textContent = q.question;
+
+      // Visual Figure
+      const figBox = document.getElementById('qFigureContainer');
+      if (q.figure && VISUAL_FIGURES[q.figure]) {
+        figBox.innerHTML = VISUAL_FIGURES[q.figure];
+        figBox.classList.remove('hidden');
+      } else {
+        figBox.innerHTML = '';
+        figBox.classList.add('hidden');
+      }
+
+      // Options
+      const optsBox = document.getElementById('qOptionsContainer');
+      optsBox.innerHTML = '';
+      optsBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => handleOptionSelect(idx);
+
+        let baseStyle = "w-full text-left p-4 rounded-2xl border-2 font-semibold text-sm sm:text-base transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ";
+
+        if (state.selectedOption === null) {
+          baseStyle += "bg-slate-50/70 hover:bg-indigo-50/80 dark:bg-slate-800/60 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-800 dark:text-slate-100";
+        } else {
+          if (idx === q.correctIndex) {
+            baseStyle += "bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-200 shadow-sm";
+          } else if (idx === state.selectedOption) {
+            baseStyle += "bg-rose-50 dark:bg-rose-950/70 border-rose-500 text-rose-900 dark:text-rose-200";
+          } else {
+            baseStyle += "bg-slate-50/40 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 opacity-50";
+          }
+        }
+
+        btn.className = baseStyle;
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = optText;
+        btn.appendChild(textSpan);
+
+        if (state.selectedOption !== null) {
+          const badge = document.createElement('span');
+          badge.className = "text-lg shrink-0";
+          if (idx === q.correctIndex) badge.textContent = "✅";
+          else if (idx === state.selectedOption) badge.textContent = "❌";
+          btn.appendChild(badge);
+        }
+
+        optsBox.appendChild(btn);
+      });
+
+      // Feedback banner
+      const fbBanner = document.getElementById('qFeedbackBanner');
+      if (state.selectedOption !== null) {
+        const isCorrect = state.selectedOption === q.correctIndex;
+        fbBanner.classList.remove('hidden');
+        fbBanner.className = isCorrect
+          ? "mt-6 p-4 rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 flex items-start gap-3 animate-pop"
+          : "mt-6 p-4 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50/90 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 flex items-start gap-3 animate-pop";
+
+        document.getElementById('qFeedbackIcon').textContent = isCorrect ? "🎉" : "💡";
+        document.getElementById('qFeedbackTitle').textContent = isCorrect
+          ? "Awesome! Correct Answer (+10 XP)"
+          : `Not quite! Correct Answer: ${q.options[q.correctIndex]}`;
+        document.getElementById('qFeedbackDetail').textContent = q.explanation;
+      } else {
+        fbBanner.classList.add('hidden');
+      }
+
+      // Prev / Next buttons
+      document.getElementById('btnPrevQ').disabled = state.quizIndex === 0;
+      document.getElementById('btnNextQ').textContent =
+        state.quizIndex === deck.length - 1 ? "Finish Set 🏁" : "Next Question →";
+
+      // Mini progress dots
+      const dotsBox = document.getElementById('quizDotsContainer');
+      dotsBox.innerHTML = '';
+      deck.forEach((item, i) => {
+        const dot = document.createElement('button');
+        dot.onclick = () => { state.quizIndex = i; state.selectedOption = null; renderQuizView(); };
+        const isCurrent = i === state.quizIndex;
+        const isMastered = state.masteredIds.has(item.id);
+        dot.className = `w-2.5 h-2.5 rounded-full transition-all cursor-pointer shrink-0 ${
+          isCurrent ? 'w-6 bg-indigo-600' : isMastered ? 'bg-emerald-400' : 'bg-slate-300 dark:bg-slate-700'
+        }`;
+        dot.title = `${item.globalNum}: ${item.sectionTitle}`;
+        dotsBox.appendChild(dot);
+      });
+    }
+
+    function handleOptionSelect(idx) {
+      if (state.selectedOption !== null) return;
+      state.selectedOption = idx;
+      state.sessionAttempted += 1;
+      const q = state.currentDeck[state.quizIndex];
+      const isCorrect = idx === q.correctIndex;
+
+      if (isCorrect) {
+        playSound('correct');
+        state.sessionCorrect += 1;
+        state.streak += 1;
+        state.xp += 10 + (state.streak >= 3 ? 5 : 0);
+        state.masteredIds.add(q.id);
+        if (state.streak % 5 === 0 && typeof confetti === 'function') {
+          confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+        }
+      } else {
+        playSound('wrong');
+        state.streak = 0;
+      }
+
+      saveProgress();
+      updateStatsHUD();
+      renderQuizView();
+    }
+
+    function nextQuizQuestion() {
+      state.quizIndex += 1;
+      state.selectedOption = null;
+      renderQuizView();
+    }
+
+    function prevQuizQuestion() {
+      if (state.quizIndex > 0) {
+        state.quizIndex -= 1;
+        state.selectedOption = null;
+        renderQuizView();
+      }
+    }
+
+    function restartCurrentQuiz() {
+      state.quizIndex = 0;
+      state.selectedOption = null;
+      state.sessionCorrect = 0;
+      state.sessionAttempted = 0;
+      renderQuizView();
+    }
+
+    function shuffleCurrentDeck() {
+      for (let i = state.currentDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.currentDeck[i], state.currentDeck[j]] = [state.currentDeck[j], state.currentDeck[i]];
+      }
+      state.quizIndex = 0;
+      state.selectedOption = null;
+      state.sessionCorrect = 0;
+      state.sessionAttempted = 0;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderActiveView();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. FLASHCARD VIEW RENDERING & KEYBOARD NAVIGATION
+    // -------------------------------------------------------------------------
+    function renderFlashcardView() {
+      const deck = state.currentDeck;
+      if (!deck.length) return;
+      const q = deck[state.fcIndex];
+
+      document.getElementById('fcCurrentNum').textContent = state.fcIndex + 1;
+      document.getElementById('fcTotalNum').textContent = deck.length;
+
+      const inner = document.getElementById('flashcardInner');
+      if (state.fcFlipped) inner.classList.add('rotate-y-180');
+      else inner.classList.remove('rotate-y-180');
+
+      document.getElementById('fcFrontBadge').textContent = `${q.globalNum} • ${q.sectionTitle}`;
+      document.getElementById('fcFrontLesson').textContent = q.lesson;
+      document.getElementById('fcBackLesson').textContent = `${q.globalNum} • ${q.lesson}`;
+
+      document.getElementById('fcQuestionText').textContent = q.question;
+
+      const fcFig = document.getElementById('fcFigureContainer');
+      if (q.figure && VISUAL_FIGURES[q.figure]) {
+        fcFig.innerHTML = VISUAL_FIGURES[q.figure];
+        fcFig.classList.remove('hidden');
+      } else {
+        fcFig.innerHTML = '';
+        fcFig.classList.add('hidden');
+      }
+
+      document.getElementById('fcAnswerText').textContent = q.options[q.correctIndex];
+      document.getElementById('fcExplanationText').textContent = q.explanation;
+    }
+
+    function flipFlashcard() {
+      state.fcFlipped = !state.fcFlipped;
+      playSound('flip');
+      const inner = document.getElementById('flashcardInner');
+      if (state.fcFlipped) inner.classList.add('rotate-y-180');
+      else inner.classList.remove('rotate-y-180');
+    }
+
+    function nextFlashcard() {
+      state.fcIndex = (state.fcIndex + 1) % state.currentDeck.length;
+      state.fcFlipped = false;
+      renderFlashcardView();
+    }
+
+    function prevFlashcard() {
+      state.fcIndex = (state.fcIndex - 1 + state.currentDeck.length) % state.currentDeck.length;
+      state.fcFlipped = false;
+      renderFlashcardView();
+    }
+
+    // Keyboard shortcuts for Smart Flashcards (Space to flip, Left/Right arrows to navigate)
+    document.addEventListener('keydown', (e) => {
+      if (state.studyMode !== 'flashcards') return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipFlashcard();
+      } else if (e.code === 'ArrowRight') {
+        nextFlashcard();
+      } else if (e.code === 'ArrowLeft') {
+        prevFlashcard();
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 9. FULL ANSWER SHEET VIEW RENDERING
+    // -------------------------------------------------------------------------
+    function renderBankView() {
+      const container = document.getElementById('bankListContainer');
+      const query = (document.getElementById('bankSearchInput').value || '').toLowerCase().trim();
+
+      const filtered = state.currentDeck.filter(q => {
+        if (!query) return true;
+        return (
+          q.globalNum.toLowerCase().includes(query) ||
+          q.question.toLowerCase().includes(query) ||
+          q.options.some(o => o.toLowerCase().includes(query)) ||
+          q.lesson.toLowerCase().includes(query) ||
+          q.explanation.toLowerCase().includes(query)
+        );
+      });
+
+      container.innerHTML = '';
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 font-bold">No matching questions found.</div>`;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const card = document.createElement('div');
+        card.className = "bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between gap-3";
+
+        const badge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${escapeHTML(q.globalNum)} • ${escapeHTML(q.sectionTitle)}</span>`;
+
+        const optionsHtml = q.options.map((opt, idx) => {
+          const safeOpt = escapeHTML(opt);
+          const isCorrect = idx === q.correctIndex;
+          if (state.showBankAnswers && isCorrect) {
+            return `<li class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs sm:text-sm flex items-center justify-between gap-2">
+              <span>${safeOpt}</span><span class="shrink-0">✓</span>
+            </li>`;
+          }
+          return `<li class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">${safeOpt}</li>`;
+        }).join('');
+
+        const figureHtml = (q.figure && VISUAL_FIGURES[q.figure])
+          ? `<div class="my-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-center">${VISUAL_FIGURES[q.figure]}</div>`
+          : '';
+
+        const explanationHtml = state.showBankAnswers
+          ? `<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-slate-800"><strong class="text-indigo-600 dark:text-indigo-400">Note:</strong> ${escapeHTML(q.explanation)}</p>`
+          : '';
+
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              ${badge}
+              <span class="text-[11px] font-bold text-slate-400">${escapeHTML(q.lesson)} • ${escapeHTML(q.marks)}</span>
+            </div>
+            <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${escapeHTML(q.question)}</h4>
+            ${figureHtml}
+          </div>
+          <div class="space-y-2 pt-1">
+            <ul class="space-y-1.5">${optionsHtml}</ul>
+            ${explanationHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleAllBankAnswers() {
+      state.showBankAnswers = !state.showBankAnswers;
+      document.getElementById('toggleAnswersBtn').textContent = state.showBankAnswers ? '👁️ Hide Answers' : '👁️ Show Answers';
+      renderBankView();
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. HUD & UTILITY TOGGLES
+    // -------------------------------------------------------------------------
+    function updateStatsHUD() {
+      document.getElementById('xpCounter').textContent = `${state.xp} XP`;
+      document.getElementById('streakCounter').textContent = state.streak;
+
+      const total = ALL_QUESTIONS.length;
+      const solved = state.masteredIds.size;
+      const pct = Math.round((solved / total) * 100);
+
+      document.getElementById('solvedCount').textContent = solved;
+      document.getElementById('totalAvailableCount').textContent = total;
+      document.getElementById('masteryPercent').textContent = `${pct}%`;
+      document.getElementById('masteryBar').style.width = `${pct}%`;
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+    }
+
+    function resetAllProgress() {
+      state.xp = 0;
+      state.streak = 0;
+      state.masteredIds.clear();
+      state.quizIndex = 0;
+      state.selectedOption = null;
+      state.sessionCorrect = 0;
+      state.sessionAttempted = 0;
+      saveProgress();
+      updateStatsHUD();
+      renderActiveView();
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      rebuildDeck(true);
+    });
+  </script>
+</body>
+</html>
